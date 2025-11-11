@@ -108,15 +108,17 @@ d-i mirror/http/hostname string deb.debian.org
 d-i mirror/http/directory string /debian
 d-i mirror/http/proxy string
 
-### 磁盘（单盘整盘自动，极度危险！）
+### Disk (WIPE /dev/sda!)
 d-i partman-auto/disk string /dev/sda
 d-i partman-auto/method string regular
 d-i partman-auto/choose_recipe select atomic
 d-i partman-lvm/device_remove_lvm boolean true
 d-i partman-md/device_remove_md boolean true
 d-i partman/confirm_write_new_label boolean true
+d-i partman-auto/confirm boolean true          # <— 新增
 d-i partman/choose_partition select finish
 d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true   # <— 新增
 
 ### 账户（按需求：用户 / root 启用）
 # 允许弱口令（因为你要求使用 "123"）
