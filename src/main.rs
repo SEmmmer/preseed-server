@@ -27,13 +27,10 @@ async fn main() -> Result<()> {
 }
 
 async fn gen_preseed(Path(slug): Path<String>) -> Response {
-    match build_response(&slug) {
-        Ok(resp) => resp,
-        Err(e) => {
-            let body = format!("bad request: {}\npath must be <hostname>-<username>-preseed.cfg", e);
-            (StatusCode::BAD_REQUEST, body).into_response()
-        }
-    }
+    build_response(&slug).unwrap_or_else(|e| {
+        let body = format!("bad request: {}\npath must be <hostname>-<username>-preseed.cfg", e);
+        (StatusCode::BAD_REQUEST, body).into_response()
+    })
 }
 
 fn build_response(slug: &str) -> Result<Response> {
@@ -152,7 +149,8 @@ d-i finish-install/reboot_in_progress note
 d-i preseed/late_command string \
     in-target sed -ri 's/^(#\s*)?PermitRootLogin\s+.*/PermitRootLogin yes/' /etc/ssh/sshd_config || true; \
     in-target sed -ri 's/^(#\s*)?PasswordAuthentication\s+.*/PasswordAuthentication yes/' /etc/ssh/sshd_config || true; \
-    in-target systemctl enable ssh || true;
+    in-target systemctl enable ssh || true; \
+    in-target hostnamectl hostname {hostname} || true;
 
 "#,
         hostname = hostname,

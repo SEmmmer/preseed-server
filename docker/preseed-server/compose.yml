@@ -6,6 +6,5 @@ services:
         max-size: "20m"
         max-file: "10"
     image: ghcr.io/semmmer/preseed-server:latest
-    env_file: ./docker.env
     ports:
-      - "127.0.0.1:9001:9001"
+      - "8964:8080"
